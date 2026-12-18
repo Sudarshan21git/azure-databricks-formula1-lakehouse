@@ -1,0 +1,152 @@
+resources:
+  jobs:
+    job_formula1_lakehouse_full_refresh:
+      name: job_formula1_lakehouse_full_refresh
+      tasks:
+        - task_key: 01_Ingest_circuits_file
+          notebook_task:
+            notebook_path: /Workspace/Users/pythonforsudarshan@gmail.com/Databrick_Project1/azure-databricks-formula1-lakehouse/02-bronze/01.ingest
+              circuits.csvfile
+            source: WORKSPACE
+          job_cluster_key: Job_cluster
+        - task_key: 01_Transform_cricuits_data
+          depends_on:
+            - task_key: 01_Ingest_circuits_file
+          notebook_task:
+            notebook_path: /Workspace/Users/pythonforsudarshan@gmail.com/Databrick_Project1/azure-databricks-formula1-lakehouse/03-sliver/01.Transform
+              Circuits Data
+            source: WORKSPACE
+          job_cluster_key: Job_cluster
+        - task_key: 02_Ingest_Races_file
+          notebook_task:
+            notebook_path: /Workspace/Users/pythonforsudarshan@gmail.com/Databrick_Project1/azure-databricks-formula1-lakehouse/02-bronze/02.ingest
+              Races csv file
+            source: WORKSPACE
+          job_cluster_key: Job_cluster
+        - task_key: 02_Transform_Races_data
+          depends_on:
+            - task_key: 02_Ingest_Races_file
+          notebook_task:
+            notebook_path: /Workspace/Users/pythonforsudarshan@gmail.com/Databrick_Project1/azure-databricks-formula1-lakehouse/03-sliver/02.Transform
+              Races Data
+            source: WORKSPACE
+          job_cluster_key: Job_cluster
+        - task_key: 01_Build_Races_Dimension
+          depends_on:
+            - task_key: 01_Transform_cricuits_data
+            - task_key: 02_Transform_Races_data
+          notebook_task:
+            notebook_path: /Workspace/Users/pythonforsudarshan@gmail.com/Databrick_Project1/azure-databricks-formula1-lakehouse/04-Gold/01-Build
+              Races Dimension
+            source: WORKSPACE
+          job_cluster_key: Job_cluster
+        - task_key: 03_Ingest_Constructors_file
+          notebook_task:
+            notebook_path: /Workspace/Users/pythonforsudarshan@gmail.com/Databrick_Project1/azure-databricks-formula1-lakehouse/02-bronze/03.Ingest
+              constructors File
+            source: WORKSPACE
+          job_cluster_key: Job_cluster
+        - task_key: 03_Transform_constructors_data
+          depends_on:
+            - task_key: 03_Ingest_Constructors_file
+          notebook_task:
+            notebook_path: /Workspace/Users/pythonforsudarshan@gmail.com/Databrick_Project1/azure-databricks-formula1-lakehouse/03-sliver/03.Transform
+              Constructors Data
+            source: WORKSPACE
+          job_cluster_key: Job_cluster
+        - task_key: 04_Ingest_Drivers_file
+          notebook_task:
+            notebook_path: /Workspace/Users/pythonforsudarshan@gmail.com/Databrick_Project1/azure-databricks-formula1-lakehouse/02-bronze/04.Ingest
+              drivers File
+            source: WORKSPACE
+          job_cluster_key: Job_cluster
+        - task_key: 04_Transform_Drivers_data
+          depends_on:
+            - task_key: 04_Ingest_Drivers_file
+          notebook_task:
+            notebook_path: /Workspace/Users/pythonforsudarshan@gmail.com/Databrick_Project1/azure-databricks-formula1-lakehouse/03-sliver/04.Transform
+              drivers Data
+            source: WORKSPACE
+          job_cluster_key: Job_cluster
+        - task_key: 05_Ingestion_Results_file
+          notebook_task:
+            notebook_path: /Workspace/Users/pythonforsudarshan@gmail.com/Databrick_Project1/azure-databricks-formula1-lakehouse/02-bronze/05.Ingest
+              Results File
+            source: WORKSPACE
+          job_cluster_key: Job_cluster
+        - task_key: 05_Transform_Results_data
+          depends_on:
+            - task_key: 05_Ingestion_Results_file
+          notebook_task:
+            notebook_path: /Workspace/Users/pythonforsudarshan@gmail.com/Databrick_Project1/azure-databricks-formula1-lakehouse/03-sliver/05.Transform
+              Results Data
+            source: WORKSPACE
+          job_cluster_key: Job_cluster
+        - task_key: 06_Ingestion_Sprints_file
+          notebook_task:
+            notebook_path: /Workspace/Users/pythonforsudarshan@gmail.com/Databrick_Project1/azure-databricks-formula1-lakehouse/02-bronze/06.Ingest
+              Sprints File
+            source: WORKSPACE
+          job_cluster_key: Job_cluster
+        - task_key: 06_Transform_Sprints_data
+          depends_on:
+            - task_key: 06_Ingestion_Sprints_file
+          notebook_task:
+            notebook_path: /Workspace/Users/pythonforsudarshan@gmail.com/Databrick_Project1/azure-databricks-formula1-lakehouse/03-sliver/06.Transform
+              Sprints Data
+            source: WORKSPACE
+          job_cluster_key: Job_cluster
+        - task_key: 21_Build_Nationality_Region_Reference
+          notebook_task:
+            notebook_path: /Workspace/Users/pythonforsudarshan@gmail.com/Databrick_Project1/azure-databricks-formula1-lakehouse/04-Gold/21.Build
+              Nationality Region Reference
+            source: WORKSPACE
+          job_cluster_key: Job_cluster
+        - task_key: 02_Build_Constructors_Dimension
+          depends_on:
+            - task_key: 03_Transform_constructors_data
+            - task_key: 21_Build_Nationality_Region_Reference
+          notebook_task:
+            notebook_path: /Workspace/Users/pythonforsudarshan@gmail.com/Databrick_Project1/azure-databricks-formula1-lakehouse/04-Gold/02-Build
+              Constructors Dimension
+            source: WORKSPACE
+          job_cluster_key: Job_cluster
+        - task_key: 03_Build_Drivers_Dimension
+          depends_on:
+            - task_key: 04_Transform_Drivers_data
+            - task_key: 21_Build_Nationality_Region_Reference
+          notebook_task:
+            notebook_path: /Workspace/Users/pythonforsudarshan@gmail.com/Databrick_Project1/azure-databricks-formula1-lakehouse/04-Gold/03-Build
+              Drivers Dimension
+            source: WORKSPACE
+          job_cluster_key: Job_cluster
+        - task_key: 04_Build_Results_Fact
+          depends_on:
+            - task_key: 06_Transform_Sprints_data
+            - task_key: 05_Transform_Results_data
+          notebook_task:
+            notebook_path: /Workspace/Users/pythonforsudarshan@gmail.com/Databrick_Project1/azure-databricks-formula1-lakehouse/04-Gold/04-Build
+              Results Fact
+            source: WORKSPACE
+      job_clusters:
+        - job_cluster_key: Job_cluster
+          new_cluster:
+            cluster_name: ""
+            spark_version: 17.3.x-scala2.13
+            spark_conf:
+              spark.master: local[*, 4]
+              spark.databricks.cluster.profile: singleNode
+            azure_attributes:
+              first_on_demand: 1
+              availability: SPOT_WITH_FALLBACK_AZURE
+              spot_bid_max_price: -1
+            node_type_id: Standard_D4ds_v5
+            custom_tags:
+              ResourceClass: SingleNode
+            enable_elastic_disk: true
+            data_security_mode: SINGLE_USER
+            runtime_engine: STANDARD
+            num_workers: 0
+      queue:
+        enabled: true
+      performance_target: PERFORMANCE_OPTIMIZED
